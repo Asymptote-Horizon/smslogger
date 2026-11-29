@@ -1,85 +1,363 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SMS Gateway</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premium Checkout</title>
 
-        body {
-            background: #09090b;
-            color: #fafafa;
-            font-family: system-ui, sans-serif;
-            min-height: 100vh;
-            margin: 0;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-        }
+<style>
+    * { box-sizing: border-box; }
 
-        main {
-            width: 440px;
-            max-width: 100%;
-            background: #18181b;
-            border: 1px solid #27272a;
-            border-radius: 20px;
-            padding: 32px;
-        }
+    body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #09090b;
+        color: #fafafa;
+        font-family: system-ui, sans-serif;
+        padding: 24px;
+    }
 
-        h1 {
-            letter-spacing: -1.5px;
-        }
+    .card {
+        width: 420px;
+        max-width: 100%;
+        padding: 32px;
+        border: 1px solid #27272a;
+        background: #141416;
+        border-radius: 28px;
+        text-align: center;
+    }
 
-        p {
-            color: #a1a1aa;
-        }
+    .eyebrow {
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: #a1a1aa;
+    }
 
-        button {
-            width: 100%;
-            background: #fafafa;
-            color: #09090b;
-            border: 0;
-            border-radius: 10px;
-            padding: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+    h1 {
+        font-size: 28px;
+        letter-spacing: -1px;
+        margin-bottom: 8px;
+    }
 
-        pre {
-            white-space: pre-wrap;
-            background: #09090b;
-            color: #4ade80;
-            padding: 16px;
-            border-radius: 10px;
-        }
-    </style>
+    p {
+        color: #a1a1aa;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .price {
+        font-size: 52px;
+        font-weight: 700;
+        letter-spacing: -3px;
+        margin: 20px 0;
+    }
+
+    button {
+        width: 100%;
+        padding: 15px;
+        border: 0;
+        border-radius: 12px;
+        background: #fafafa;
+        color: #09090b;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+        margin-top: 12px;
+    }
+
+    button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .secondary {
+        background: #27272a;
+        color: #fafafa;
+    }
+
+    .qr {
+        width: 220px;
+        max-width: 100%;
+        padding: 10px;
+        background: white;
+        border-radius: 16px;
+        margin: 12px auto;
+    }
+
+    .timer {
+        font-size: 44px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -2px;
+        margin: 12px;
+    }
+
+    .track {
+        height: 5px;
+        background: #27272a;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .bar {
+        width: 100%;
+        height: 100%;
+        background: #60a5fa;
+        transition: width .3s linear;
+    }
+
+    .success { color: #4ade80; }
+    .error { color: #f87171; }
+
+    .receipt {
+        text-align: left;
+        padding: 16px;
+        background: #09090b;
+        border-radius: 14px;
+        margin: 16px 0;
+    }
+
+    .line {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        font-size: 14px;
+    }
+
+    .footer {
+        font-size: 10px;
+        letter-spacing: 1px;
+        margin-top: 24px;
+        color: #71717a;
+    }
+
+    [hidden] { display: none !important; }
+</style>
 </head>
 
 <body>
-    <main>
-        <p>PERSONAL AUTOMATION / 01</p>
-        <h1>SMS Gateway</h1>
-        <p>Tasker · Vercel · NeonDB</p>
-        <button onclick="checkAPI()">Check API Status</button>
-        <pre id="status">Awaiting connectivity test...</pre>
-    </main>
-    <script>
-        async function checkAPI() {
-            const status = document.getElementById('status');
-            status.textContent = 'Connecting...';
-            try {
-                const response = await fetch('/api/sms');
-                const data = await response.json();
-                status.textContent = JSON.stringify(data, null, 2);
-            } catch {
-                status.textContent = 'Connection failed';
-            }
-        }
-    </script>
-</body>
 
+<main class="card">
+
+    <div class="eyebrow">PREMIUM ACCESS</div>
+
+    <section id="intro">
+        <h1>Unlock your asset</h1>
+        <p>Make a one-time UPI payment to continue.</p>
+        <div class="price">₹1.00</div>
+        <button onclick="showQR()">View payment QR</button>
+    </section>
+
+    <section id="payment" hidden>
+        <h1>Scan & Pay</h1>
+        <p>Minimum payment: ₹1.00</p>
+
+        <img src="qr.jpg" class="qr" alt="UPI payment QR">
+
+        <div id="ready">
+            <p>Start the timer before making your payment.</p>
+            <button id="startBtn" onclick="startPayment()">
+                I'm ready to pay
+            </button>
+        </div>
+
+        <div id="waiting" hidden>
+            <div class="timer" id="timer">01:00</div>
+            <div class="track">
+                <div class="bar" id="bar"></div>
+            </div>
+            <p id="status">Waiting for payment...</p>
+            <button class="secondary" onclick="location.reload()">
+                Cancel
+            </button>
+        </div>
+
+        <p id="paymentError" class="error"></p>
+    </section>
+
+    <section id="success" hidden>
+        <h1 class="success">Payment detected</h1>
+        <p>Your premium asset is ready.</p>
+
+        <div class="receipt">
+            <div class="line">
+                <span>Amount received</span>
+                <strong id="received"></strong>
+            </div>
+            <div class="line">
+                <span>Asset price</span>
+                <strong id="required"></strong>
+            </div>
+            <div class="line">
+                <span>Excess payment</span>
+                <strong id="excess"></strong>
+            </div>
+        </div>
+
+        <p id="excessNote" hidden>
+            Excess payment requires manual settlement.
+        </p>
+
+        <button onclick="location.href='success.html'">
+            Access premium asset
+        </button>
+        <p>Redirecting automatically...</p>
+    </section>
+
+    <section id="expired" hidden>
+        <h1>Session expired</h1>
+        <p>No matching payment was detected within the time limit.</p>
+        <p>If you already paid, contact the recipient before paying again.</p>
+        <button onclick="location.reload()">Try again</button>
+    </section>
+
+    <div class="footer">
+        SMS-BASED PAYMENT · EDUCATIONAL PROTOTYPE
+    </div>
+
+</main>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    let sessionId;
+    let deadline;
+    let timerInterval;
+    let pollTimeout;
+    let finished = false;
+
+    function showQR() {
+        $('intro').hidden = true;
+        $('payment').hidden = false;
+    }
+
+    async function startPayment() {
+        $('startBtn').disabled = true;
+        $('paymentError').textContent = '';
+
+        try {
+            const response = await fetch('/api/start-payment', {
+                method: 'POST'
+            });
+
+            if (!response.ok) throw new Error();
+
+            const data = await response.json();
+
+            sessionId = data.id;
+            deadline = new Date(data.expires_at).getTime();
+
+            $('ready').hidden = true;
+            $('waiting').hidden = false;
+
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 250);
+
+            pollPayment();
+
+        } catch {
+            $('paymentError').textContent =
+                'Could not start payment session. Try again.';
+            $('startBtn').disabled = false;
+        }
+    }
+
+    function updateTimer() {
+        const remaining = Math.max(0, deadline - Date.now());
+        const seconds = Math.ceil(remaining / 1000);
+
+        $('timer').textContent =
+            String(Math.floor(seconds / 60)).padStart(2, '0') +
+            ':' +
+            String(seconds % 60).padStart(2, '0');
+
+        $('bar').style.width =
+            Math.min(100, remaining / 60000 * 100) + '%';
+    }
+
+    async function pollPayment() {
+        if (finished) return;
+
+        try {
+            const response = await fetch('/api/check-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ sessionId }),
+                signal: AbortSignal.timeout(8000)
+            });
+
+            if (!response.ok) throw new Error();
+
+            const data = await response.json();
+
+            if (data.status === 'paid') {
+                showSuccess(data);
+                return;
+            }
+
+            if (data.status === 'expired') {
+                showExpired();
+                return;
+            }
+
+            $('status').textContent =
+                'Waiting for payment confirmation...';
+
+        } catch {
+            $('status').textContent =
+                'Connection interrupted. Retrying...';
+        }
+
+        if (Date.now() >= deadline) {
+            showExpired();
+            return;
+        }
+
+        pollTimeout = setTimeout(
+            pollPayment,
+            Math.min(3000, Math.max(0, deadline - Date.now()))
+        );
+    }
+
+    function stopChecking() {
+        finished = true;
+        clearInterval(timerInterval);
+        clearTimeout(pollTimeout);
+    }
+
+    function showSuccess(data) {
+        stopChecking();
+
+        $('payment').hidden = true;
+        $('success').hidden = false;
+
+        $('received').textContent =
+            '₹' + data.received.toFixed(2);
+
+        $('required').textContent =
+            '₹' + data.required.toFixed(2);
+
+        $('excess').textContent =
+            '₹' + data.excess.toFixed(2);
+
+        $('excessNote').hidden = data.excess <= 0;
+
+        // Allow extra time to read excess-payment details.
+        setTimeout(() => {
+            location.href = 'success.html';
+        }, data.excess > 0 ? 10000 : 4000);
+    }
+
+    function showExpired() {
+        stopChecking();
+        $('payment').hidden = true;
+        $('expired').hidden = false;
+    }
+</script>
+
+</body>
 </html>
