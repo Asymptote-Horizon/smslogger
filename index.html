@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Gateway</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #09090b;
+            color: #fafafa;
+            font-family: system-ui, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        main {
+            width: 440px;
+            max-width: 100%;
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 20px;
+            padding: 32px;
+        }
+
+        h1 {
+            letter-spacing: -1.5px;
+        }
+
+        p {
+            color: #a1a1aa;
+        }
+
+        button {
+            width: 100%;
+            background: #fafafa;
+            color: #09090b;
+            border: 0;
+            border-radius: 10px;
+            padding: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            background: #09090b;
+            color: #4ade80;
+            padding: 16px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <p>PERSONAL AUTOMATION / 01</p>
+        <h1>SMS Gateway</h1>
+        <p>Tasker · Vercel · NeonDB</p>
+        <button onclick="checkAPI()">Check API Status</button>
+        <pre id="status">Awaiting connectivity test...</pre>
+    </main>
+    <script>
+        async function checkAPI() {
+            const status = document.getElementById('status');
+            status.textContent = 'Connecting...';
+            try {
+                const response = await fetch('/api/sms');
+                const data = await response.json();
+                status.textContent = JSON.stringify(data, null, 2);
+            } catch {
+                status.textContent = 'Connection failed';
+            }
+        }
+    </script>
+</body>
+
+</html>
